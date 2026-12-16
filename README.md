@@ -42,6 +42,30 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 | Laser | KY-008 | 650 nm, 5 V | Own supply: 3 × AA |
 | Power | Batteries | 4 × AA 1.5 V (≈ 6.6 V fresh) | Two 2 × AA holders in series |
 
+## Products used
+
+| Qty | Product | Used for |
+|---|---|---|
+| 1 | 2N2222 NPN transistor (TO-92) | Q1, C4 charger |
+| 1 | BC547B NPN transistor (TO-92) | Q2, alarm switch |
+| 4 | 1N4148 signal diode | Battery-light threshold |
+| 1 | GL5528 photoresistor (LDR), 5 mm | Beam sensor |
+| 1 | Bourns 3296W 10 kΩ multi-turn trimpot | VR1 calibration |
+| 1 each | Resistors, 1/4 W carbon film: 1 kΩ, 4.7 kΩ, 330 Ω, 150 Ω | R1, R2, R5, R6 |
+| 2 | 200 Ω resistor, 1/4 W | R3 (in parallel) |
+| 1 each | Electrolytic capacitors: 10 µF, 100 µF, 1000 µF (16 V) | C3, C1, C4 |
+| 1 | Ceramic capacitor, 47–470 nF | C2 |
+| 1 | Red LED, 5 mm | Alarm light |
+| 1 | Green LED, 5 mm | Battery-OK light |
+| 1 | SFM-27 active buzzer, DC 3–24 V | Alarm sound |
+| 1 | KY-008 laser module, 650 nm, 5 mW | Beam |
+| 7 | Philips AA 1.5 V zinc-chloride batteries | 4 for the circuit, 3 for the laser |
+| 3 + 1 | 2 × AA battery holders + 1 × AA holder | Circuit pack (2 in series) and laser pack |
+| 1 | Breadboard | Assembly |
+| 1 set | Male-to-male and male-to-female jumper wires | Wiring, laser connection |
+| 1 | Black straw / tube | Shields the LDR from room light |
+| 1 | Digital multimeter | Testing and debugging |
+
 ## Key calculations
 
 **Voltage divider** (R_top = R1 + VR1 ≈ 10 kΩ):
@@ -127,6 +151,18 @@ Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 20
 - Electrolytic capacitors must have their stripe (−) towards ground; reversed ones can overheat.
 - Q2's collector must **not** connect to +.
 - Check that nothing bridges the + and − rails before connecting the batteries.
+
+## What I learned
+
+- **Designing from requirements:** turning "sound an alarm when a beam is broken" into a voltage divider, a trigger threshold and a switching stage, and choosing every value by calculation.
+- **Transistors in two roles:** Q1 as an emitter follower that charges a capacitor, and Q2 as a saturated switch, and why each needs a different base drive.
+- **RC timing in practice:** using τ = R × C for both a flicker filter (≈ 20 ms) and a hold timer (several seconds).
+- **Diodes as voltage references:** four forward-biased 1N4148s set a ≈ 2.6 V threshold, an alternative to the Zener diode we studied.
+- **Reading datasheets:** the difference between absolute maximum ratings and typical values, checking current, voltage and power margins, and estimating junction temperature with T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>.
+- **Simulation vs. reality:** LTspice and Tinkercad matched the real circuit closely, but a model is only as good as its parts. The buzzer, modelled as a resistor, fades in simulation but cuts off instantly in real life.
+- **Debugging a real build:** finding shorted breadboard columns, a transistor collector wired to the wrong rail and loose battery wires, using a multimeter to measure voltages step by step.
+- **Safety:** capacitor and LED polarity, laser eye safety, and why shorting the battery rails is the main real hazard.
+- **Documenting a project:** writing it up clearly with schematics, calculations and results, and publishing it on GitHub.
 
 ## Files
 
