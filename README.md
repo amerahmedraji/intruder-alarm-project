@@ -66,6 +66,14 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 
 ![LTspice schematic](simulation/ltspice_schematic.png)
 
+The LDR's value is hidden on the schematic to keep it readable. It is set to a time-based formula that simulates the beam:
+
+```
+R=if((time>0.5&time<0.51)|(time>1&time<1.5),50k,1k)
+```
+
+That is 1 kΩ with the beam on, and 50 kΩ (beam blocked) for a 10 ms flicker at 0.5 s and a 0.5 s block at 1 s.
+
 ![LTspice graph](simulation/ltspice_graph.png)
 
 Traces: V(n006) = divider / Q1 base, V(n012) = C4, I(buzzer), I(D6) = red LED, I(D5) = green battery LED.
