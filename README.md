@@ -1,0 +1,116 @@
+# Laser Beam Intruder Alarm
+
+A transistor-based laser tripwire alarm built without a microcontroller. A KY-008 laser shines on an LDR; when someone breaks the beam, the alarm sounds a buzzer and lights a red LED, and keeps going for several seconds after the beam is restored.
+
+## Schematic
+
+![Circuit schematic of the laser beam intruder alarm](schematics/schematic.png)
+
+## How it works
+
+1. **Sensor:** the LDR sits at the bottom of a voltage divider (R1 + VR1 on top). With the laser on it, the LDR's resistance is low and the divider voltage stays below the transistors' turn-on point. When the beam is blocked, the LDR's resistance rises and the divider voltage jumps up.
+2. **Flicker filter:** C3 across the LDR smooths out disturbances shorter than about 20 ms (lamp flicker, noise), so they don't trigger the alarm.
+3. **Charger:** Q1 (2N2222) turns on and charges C4 through R3 (the alarm starts within ≈ 20 ms).
+4. **Hold timer:** when the beam returns, Q1 switches off and blocks C4 from draining backwards. C4 slowly discharges through R2 into Q2's base, keeping the alarm on for several seconds before it fades out.
+5. **Output:** Q2 (BC547B) switches the buzzer and the red LED (with R5), which are wired in parallel.
+6. **Battery-OK light:** four 1N4148 diodes in series (≈ 2.6 V), R6 and a green LED across the supply. The LED is lit while the battery is above ≈ 4.6 V and fades out as it runs low.
+7. **Supply filter:** C1 and C2 across the rails steady the supply when the buzzer switches on.
+
+The laser runs from its own battery pack on the other side of the doorway. Its only link to the circuit is the beam.
+
+## Parts list
+
+| Ref | Part | Value / type | Notes |
+|---|---|---|---|
+| R1 | Resistor | 1 kΩ | Protects Q1 if VR1 is at 0 Ω |
+| VR1 | Trimpot | 10 kΩ multi-turn (Bourns 3296) | Calibration; pin 2 is the wiper, pin 3 unused |
+| LDR | Photoresistor | 5 mm (GL5528) | Inside a black tube to block room light |
+| C3 | Electrolytic | 10 µF | Flicker filter |
+| Q1 | NPN transistor | 2N2222 | Charger (collector to +) |
+| R3 | Resistor | 2 × 200 Ω in parallel (= 100 Ω) | Limits the surge into C4 |
+| C4 | Electrolytic | 1000 µF | Hold-timer capacitor |
+| R2 | Resistor | 4.7 kΩ | Sets hold time, feeds Q2's base |
+| Q2 | NPN transistor | BC547B | Switches the buzzer and red LED |
+| BZ | Active buzzer | SFM-27, DC 3–24 V, intermittent | Red wire to +, black to Q2's collector |
+| LED1 | Red LED | 5 mm | Alarm light |
+| R5 | Resistor | 330 Ω | Red LED current limiter |
+| D1–D4 | Diodes | 4 × 1N4148 in series | Battery-indicator threshold, stripes away from + |
+| R6 | Resistor | 150 Ω | Green LED current limiter |
+| LED2 | Green LED | 5 mm | Battery-OK light |
+| C1 | Electrolytic | 100 µF | Supply smoothing |
+| C2 | Ceramic | 47–470 nF | Fast-noise filter (optional) |
+| Laser | KY-008 | 650 nm, 5 V | Own supply: 3 × AA |
+| Power | Batteries | 4 × AA 1.5 V (≈ 6.6 V fresh) | Two 2 × AA holders in series |
+
+## Key calculations
+
+**Voltage divider** (R_top = R1 + VR1 ≈ 10 kΩ):
+
+- Beam on (LDR ≈ 1 kΩ): 5 × 1 ÷ (10 + 1) ≈ **0.45 V**, so the alarm stays off
+- Beam blocked (LDR ≈ 50 kΩ, in its tube): 5 × 50 ÷ (10 + 50) ≈ **4.2 V**, so the alarm triggers
+- Without the tube, in a bright room (LDR ≈ 2 kΩ): ≈ 0.83 V, too close to the threshold. That's why the tube is needed.
+
+**Protection resistor R1:** with VR1 at 0 Ω, the base current is (5 − 0.7) ÷ 1 kΩ = 4.3 mA, which is safe.
+
+**Flicker filter:** τ = (10 kΩ ∥ 50 kΩ) × 10 µF ≈ 83 ms, so it takes ≈ 20 ms to reach the ≈ 1.3 V trigger point. Shorter blips are ignored.
+
+**Charge surge:** 3.4 V ÷ 100 Ω ≈ 34 mA, within the 2N2222's rating. Charging τ = 100 Ω × 1000 µF = 0.1 s.
+
+**Hold timer:** τ = R2 × C4 = 4.7 kΩ × 1000 µF = 4.7 s. Worst case (gain 100), full volume lasts ≈ 3.4 s; in simulation, with the real BC547B gain, about 7 s.
+
+**Battery-OK threshold:** 4 × 0.65 V + 2.0 V (green LED) ≈ **4.6 V**.
+
+## Simulation results
+
+**LTspice** (transient run, with a 10 ms flicker at 0.5 s and a 0.5 s beam block at 1 s):
+
+| Event | Divider voltage | Buzzer current | Result |
+|---|---|---|---|
+| Beam on | ≈ 0.45 V | 0 mA | Silent |
+| 10 ms flicker | spikes to ≈ 0.85 V | 0 mA | Ignored |
+| Beam blocked | rises to ≈ 4 V | ≈ 28 mA | Alarm on |
+| Beam restored | back to 0.45 V | stays ≈ 28 mA for ≈ 7 s | Hold timer works |
+| C4 runs low | 0.45 V | fades to 0 | Resets |
+
+**Tinkercad:** divider point reads **0.24 V** in bright light and **4.7 V** in the dark, with a hold of about 10 s before the buzzer and LED fade.
+
+## Datasheet check
+
+Each part was checked against its datasheet at the worst case: fresh batteries (6.62 V measured) and a warm room (40 °C).
+
+| Part | Datasheet limit | In this circuit | Used |
+|---|---|---|---|
+| Q1 2N2222A | I<sub>C</sub> 600 mA, P<sub>D</sub> 625 mW, V<sub>EBO</sub> 6 V | 59 mA peak, 110 mW for ≈ 0.1 s, ≈ 3.6 V reverse | 10 %, 20 %, 60 % |
+| Q2 BC547B | I<sub>C</sub> 100 mA, h<sub>FE</sub> ≥ 200 | 34 mA, needs 0.17 mA base (gets ≈ 0.7 mA) | 34 % |
+| 1N4148 | I<sub>F</sub> 300 mA, V<sub>F</sub> ≤ 1 V at 10 mA | ≈ 12–15 mA, 0.65 V each | 5 % |
+| Red / green LED | I<sub>F</sub> 30 / 25 mA, V<sub>R</sub> 5 V | 14 / 12–15 mA | 49 % / 62 % |
+| GL5528 LDR | 100 mW, 150 V | ≤ 11 mW, ≤ 6.6 V | 11 % |
+| 1/4 W resistors | 0.25 W | ≤ 72 mW (R3: 175 mW pulse only) | < 30 % |
+| Electrolytic caps | rated voltage (16 V) | ≤ 6.62 V | 41 % |
+| SFM-27 buzzer | 3–24 V, < 20 mA | ≈ 6.4 V | ✔ |
+| KY-008 laser | 3–5 V, < 40 mA | own 3 × AA pack (≤ 4.95 V) | ✔ |
+
+Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 200 °C/W) stay below about 62 °C, far from the 150 °C limit. Every part runs inside its datasheet limits. The full table with links is in `docs/`.
+
+## Building and calibration
+
+1. Connect the two 2 × AA holders in series (red of one to black of the other). The free red goes to the + rail and the free black to the − rail. Expect ≈ 6.6 V on fresh cells.
+2. Build in stages and test as you go: supply capacitors, battery-OK light, divider, then the transistor stages.
+3. Aim the laser down the black tube onto the LDR. Turn VR1 until the alarm goes quiet, then a few extra turns for margin.
+4. Block the beam: the alarm sounds, then keeps going for several seconds after the beam returns.
+
+*Optional: if the buzzer is too loud for indoor testing, a resistor can be added in series with it (between the + rail and the buzzer's red wire) to lower the volume. Start around 1 kΩ and adjust: the SFM-27 needs at least 3 V, so too large a value will silence it.*
+
+## Safety
+
+- Never look into the laser or point it at anyone's eyes.
+- Electrolytic capacitors must have their stripe (−) towards ground; reversed ones can overheat.
+- Q2's collector must **not** connect to +.
+- Check that nothing bridges the + and − rails before connecting the batteries.
+
+## Files
+
+- `schematics/`: circuit diagrams
+- `simulation/`: LTspice `.asc` file and graph screenshots, Tinkercad screenshots
+- `docs/`: design summary, shopping list and datasheet-check PDFs
+- `photos/`: breadboard build
