@@ -160,8 +160,7 @@ Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 20
 - **Diodes as voltage references:** four forward-biased 1N4148s set a ≈ 2.6 V threshold, an alternative to the Zener diode we studied.
 - **Reading datasheets:** the difference between absolute maximum ratings and typical values, checking current, voltage and power margins, and estimating junction temperature with T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>.
 - **Simulation vs. reality:** LTspice and Tinkercad matched the real circuit closely, but a model is only as good as its parts. The buzzer, modelled as a resistor, fades in simulation but cuts off instantly in real life.
-- **Debugging a real build:** finding shorted breadboard columns, a transistor collector wired to the wrong rail and loose battery wires, using a multimeter to measure voltages step by step.
-- **Safety:** capacitor and LED polarity, laser eye safety, and why shorting the battery rails is the main real hazard.
+
 - **Documenting a project:** writing it up clearly with schematics, calculations and results, and publishing it on GitHub.
 
 ## Files
