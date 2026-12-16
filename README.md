@@ -62,15 +62,25 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 
 ## Simulation results
 
-**LTspice** (transient run, with a 10 ms flicker at 0.5 s and a 0.5 s beam block at 1 s):
+**LTspice** (6.6 V supply, transient run with a 10 ms flicker at 0.5 s and a 0.5 s beam block at 1 s):
 
-| Event | Divider voltage | Buzzer current | Result |
+![LTspice schematic](simulation/ltspice_schematic.png)
+
+![LTspice graph](simulation/ltspice_graph.png)
+
+Traces: V(n006) = divider / Q1 base, V(n012) = C4, I(buzzer), I(D6) = red LED, I(D5) = green battery LED.
+
+| Event | Divider voltage | Buzzer / red LED current | Result |
 |---|---|---|---|
-| Beam on | ≈ 0.45 V | 0 mA | Silent |
-| 10 ms flicker | spikes to ≈ 0.85 V | 0 mA | Ignored |
-| Beam blocked | rises to ≈ 4 V | ≈ 28 mA | Alarm on |
-| Beam restored | back to 0.45 V | stays ≈ 28 mA for ≈ 7 s | Hold timer works |
-| C4 runs low | 0.45 V | fades to 0 | Resets |
+| Beam on | ≈ 0.6 V | 0 mA | Silent |
+| 10 ms flicker | spikes to ≈ 1.1 V | 0 mA | Ignored (trigger ≈ 1.3 V) |
+| Beam blocked | rises to ≈ 5.3 V | ≈ 38 mA / ≈ 14 mA | Alarm on, C4 charges to ≈ 4.3 V |
+| Beam restored | back to 0.6 V | full until ≈ 6.8 s | Hold timer works |
+| C4 runs low | 0.6 V | fades | Resets |
+
+The green battery LED stays at ≈ 13 mA throughout.
+
+In LTspice the buzzer is modelled as a 170 Ω resistor, so its current fades gradually. The real SFM-27 contains an internal oscillator that needs at least 3 V: it sounds at full volume until its voltage drops below about 3 V (≈ 17.6 mA in the model), then stops instantly. The red LED has no such threshold, so it fades gradually in both simulation and reality.
 
 **Tinkercad:** divider point reads **0.24 V** in bright light and **4.7 V** in the dark, with a hold of about 10 s before the buzzer and LED fade.
 
