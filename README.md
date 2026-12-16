@@ -110,7 +110,7 @@ Each part was checked against its datasheet at the worst case: fresh batteries (
 | SFM-27 buzzer | 3–24 V, < 20 mA | ≈ 6.4 V | ✔ |
 | KY-008 laser | 3–5 V, < 40 mA | own 3 × AA pack (≤ 4.95 V) | ✔ |
 
-Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 200 °C/W) stay below about 62 °C, far from the 150 °C limit. Every part runs inside its datasheet limits. The full table with links is in `docs/`.
+Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 200 °C/W) stay below about 62 °C, far from the 150 °C limit. Every part runs inside its datasheet limits.
 
 ## Building and calibration
 
@@ -130,7 +130,5 @@ Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 20
 
 ## Files
 
-- `schematics/`: circuit diagrams
-- `simulation/`: LTspice `.asc` file and graph screenshots, Tinkercad screenshots
-- `docs/`: design summary, shopping list and datasheet-check PDFs
-- `photos/`: breadboard build
+- `schematics/`: circuit diagram
+- `simulation/`: LTspice `.asc` file, schematic and graph screenshots
