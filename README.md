@@ -64,6 +64,8 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 
 **LTspice** (6.6 V supply, transient run with a 10 ms flicker at 0.5 s and a 0.5 s beam block at 1 s):
 
+To run it yourself, open [`simulation/laser_alarm_system.asc`](simulation/laser_alarm_system.asc) in LTspice and click Run.
+
 ![LTspice schematic](simulation/ltspice_schematic.png)
 
 The LDR's value is hidden on the schematic to keep it readable. It is set to a time-based formula that simulates the beam:
