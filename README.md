@@ -31,7 +31,7 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 | C4 | Electrolytic | 1000 µF | Hold-timer capacitor |
 | R2 | Resistor | 4.7 kΩ | Sets hold time, feeds Q2's base |
 | Q2 | NPN transistor | BC547B | Switches the buzzer and red LED |
-| BZ | Active buzzer | SFM-27, DC 3–24 V, intermittent | Red wire to +, black to Q2's collector |
+| BZ | Active buzzer | Continuous tone (BTH5) | + side to the + rail, − side to Q2's collector |
 | LED1 | Red LED | 5 mm | Alarm light |
 | R5 | Resistor | 330 Ω | Red LED current limiter |
 | D1–D4 | Diodes | 4 × 1N4148 in series | Battery-indicator threshold, stripes away from + |
@@ -57,7 +57,7 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 | 1 | Ceramic capacitor, 47–470 nF | C2 |
 | 1 | Red LED, 5 mm | Alarm light |
 | 1 | Green LED, 5 mm | Battery-OK light |
-| 1 | SFM-27 active buzzer, DC 3–24 V | Alarm sound |
+| 1 | Active buzzer, continuous tone (BTH5) | Alarm sound |
 | 1 | KY-008 laser module, 650 nm, 5 mW | Beam |
 | 7 | Philips AA 1.5 V zinc-chloride batteries | 4 for the circuit, 3 for the laser |
 | 3 + 1 | 2 × AA battery holders + 1 × AA holder | Circuit pack (2 in series) and laser pack |
@@ -114,7 +114,7 @@ Traces: V(n006) = divider / Q1 base, V(n012) = C4, I(buzzer), I(D6) = red LED, I
 
 The green battery LED stays at ≈ 13 mA throughout.
 
-In LTspice the buzzer is modelled as a 170 Ω resistor, so its current fades gradually. The real SFM-27 contains an internal oscillator that needs at least 3 V: it sounds at full volume until its voltage drops below about 3 V (≈ 17.6 mA in the model), then stops instantly. The red LED has no such threshold, so it fades gradually in both simulation and reality.
+In LTspice the buzzer is modelled as a 170 Ω resistor, so its current fades gradually. A real active buzzer contains an internal oscillator that needs a minimum voltage (about 3 V): it sounds at full volume until its voltage drops below that level (≈ 17.6 mA in the model), then stops instantly. The red LED has no such threshold, so it fades gradually in both simulation and reality.
 
 **Tinkercad:** divider point reads **0.24 V** in bright light and **4.7 V** in the dark, with a hold of about 10 s before the buzzer and LED fade.
 
@@ -131,19 +131,21 @@ Each part was checked against its datasheet at the worst case: fresh batteries (
 | GL5528 LDR | 100 mW, 150 V | ≤ 11 mW, ≤ 6.6 V | 11 % |
 | 1/4 W resistors | 0.25 W | ≤ 72 mW (R3: 175 mW pulse only) | < 30 % |
 | Electrolytic caps | rated voltage (16 V) | ≤ 6.62 V | 41 % |
-| SFM-27 buzzer | 3–24 V, < 20 mA | ≈ 6.4 V | ✔ |
+| Active buzzer | Must run on the supply | Tested working at ≈ 6.4 V | ✔ |
 | KY-008 laser | 3–5 V, < 40 mA | own 3 × AA pack (≤ 4.95 V) | ✔ |
 
 Junction temperatures (T<sub>j</sub> = T<sub>a</sub> + P × R<sub>θJA</sub>, 200 °C/W) stay below about 62 °C, far from the 150 °C limit. Every part runs inside its datasheet limits.
 
 ## Building and calibration
 
+Note: the buzzer must be an **active** type (it has its own oscillator and sounds on plain DC). A passive buzzer only clicks once when DC is connected, and needs a changing signal to make a tone. An SFM-27 intermittent buzzer was used at first and also works (DC 3–24 V); the final build uses a smaller continuous-tone active buzzer.
+
 1. Connect the two 2 × AA holders in series (red of one to black of the other). The free red goes to the + rail and the free black to the − rail. Expect ≈ 6.6 V on fresh cells.
 2. Build in stages and test as you go: supply capacitors, battery-OK light, divider, then the transistor stages.
 3. Aim the laser down the black tube onto the LDR. Turn VR1 until the alarm goes quiet, then a few extra turns for margin.
 4. Block the beam: the alarm sounds, then keeps going for several seconds after the beam returns.
 
-*Optional: if the buzzer is too loud for indoor testing, a resistor can be added in series with it (between the + rail and the buzzer's red wire) to lower the volume. Start around 1 kΩ and adjust: the SFM-27 needs at least 3 V, so too large a value will silence it.*
+*Optional: if the buzzer is too loud for indoor testing, a resistor can be added in series with it (between the + rail and the buzzer's + side) to lower the volume. Start around 680 Ω–1 kΩ and adjust: an active buzzer needs about 3 V to run, so too large a value will silence it.*
 
 ## Safety
 
