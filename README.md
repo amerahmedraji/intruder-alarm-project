@@ -28,10 +28,10 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 | C3 | Electrolytic | 10 µF | Flicker filter |
 | Q1 | NPN transistor | 2N2222 | Charger (collector to +) |
 | R3 | Resistor | 2 × 200 Ω in parallel (= 100 Ω) | Limits the surge into C4 |
-| C4 | Electrolytic | 1000 µF | Hold-timer capacitor |
+| C4 | Electrolytic | 1000 µF + a second capacitor in parallel | Hold-timer capacitor (parallel adds capacitance, longer hold) |
 | R2 | Resistor | 4.7 kΩ | Sets hold time, feeds Q2's base |
 | Q2 | NPN transistor | BC547B | Switches the buzzer and red LED |
-| BZ | Active buzzer | Continuous tone (BTH5) | + side to the + rail, − side to Q2's collector |
+| BZ | Active buzzer | Continuous tone (BTH5) | + side via 880 Ω (330 + 330 + 220 in series) to the + rail, − side to Q2's collector |
 | LED1 | Red LED | 5 mm | Alarm light |
 | R5 | Resistor | 330 Ω | Red LED current limiter |
 | D1–D4 | Diodes | 4 × 1N4148 in series | Battery-indicator threshold, stripes away from + |
@@ -53,6 +53,7 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 | 1 | Bourns 3296W 10 kΩ multi-turn trimpot | VR1 calibration |
 | 1 each | Resistors, 1/4 W carbon film: 1 kΩ, 4.7 kΩ, 330 Ω, 150 Ω | R1, R2, R5, R6 |
 | 2 | 200 Ω resistor, 1/4 W | R3 (in parallel) |
+| 2 + 1 | 330 Ω and 220 Ω resistors, 1/4 W | 880 Ω in series with the buzzer (volume) |
 | 1 each | Electrolytic capacitors: 10 µF, 100 µF, 1000 µF (16 V) | C3, C1, C4 |
 | 1 | Ceramic capacitor, 47–470 nF | C2 |
 | 1 | Red LED, 5 mm | Alarm light |
@@ -145,7 +146,10 @@ Note: the buzzer must be an **active** type (it has its own oscillator and sound
 3. Aim the laser down the black tube onto the LDR. Turn VR1 until the alarm goes quiet, then a few extra turns for margin.
 4. Block the beam: the alarm sounds, then keeps going for several seconds after the beam returns.
 
-*Optional: if the buzzer is too loud for indoor testing, a resistor can be added in series with it (between the + rail and the buzzer's + side) to lower the volume. Start around 680 Ω–1 kΩ and adjust: an active buzzer needs about 3 V to run, so too large a value will silence it.*
+### Changes made during the build
+
+- **Buzzer volume:** a single 1 kΩ resistor in series with the buzzer made it quieter, but it was not reliable: the buzzer sometimes stayed silent when the beam was blocked, because it was left right at its minimum operating voltage (about 3 V). It was replaced with three resistors in series, 330 Ω + 330 Ω + 220 Ω = 880 Ω. This keeps the buzzer quieter and it now sounds every time.
+- **Longer hold time:** a second capacitor was added in parallel with C4. Capacitors in parallel add up, so the R2 × C4 time constant increases and the alarm (especially the red LED) stays on longer after the beam returns to the LDR.
 
 ## Safety
 
