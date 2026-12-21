@@ -28,10 +28,12 @@ The laser runs from its own battery pack on the other side of the doorway. Its o
 | C3 | Electrolytic | 10 µF | Flicker filter |
 | Q1 | NPN transistor | 2N2222 | Charger (collector to +) |
 | R3 | Resistor | 2 × 200 Ω in parallel (= 100 Ω) | Limits the surge into C4 |
-| C4 | Electrolytic | 1000 µF + a second capacitor in parallel | Hold-timer capacitor (parallel adds capacitance, longer hold) |
+| C4 | Electrolytic | 1000 µF | Hold-timer capacitor |
+| C5 | Electrolytic | Added in parallel with C4 | Longer hold time |
 | R2 | Resistor | 4.7 kΩ | Sets hold time, feeds Q2's base |
 | Q2 | NPN transistor | BC547B | Switches the buzzer and red LED |
-| BZ | Active buzzer | Continuous tone (BTH5) | + side via 880 Ω (330 + 330 + 220 in series) to the + rail, − side to Q2's collector |
+| BZ | Active buzzer | Continuous tone (BTH5) | + side to the + rail, − side through R7 to Q2's collector |
+| R7 | Resistors | 880 Ω (330 + 330 + 220 in series) | In series with the buzzer, lowers the volume |
 | LED1 | Red LED | 5 mm | Alarm light |
 | R5 | Resistor | 330 Ω | Red LED current limiter |
 | D1–D4 | Diodes | 4 × 1N4148 in series | Battery-indicator threshold, stripes away from + |
